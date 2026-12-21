@@ -8,12 +8,12 @@
 .point-edits-list small { color: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
 .point-edits-filename { overflow-wrap: anywhere; }
 .edits-retry { border: 0; padding: 0; color: inherit; text-decoration: underline; background: transparent; cursor: pointer; }
-.selected-card[data-editable="true"] { grid-template-columns: minmax(0, 1fr) 36px 36px; }
-.selected-card[data-editable="true"] .selected-point-date { grid-column: 1 / 3; }
+.selected-card[data-editable="true"] { grid-template-columns: minmax(0, 1fr) 36px 36px 36px; }
+.selected-card[data-editable="true"] .selected-point-date { grid-column: 1 / 4; }
 .selected-point-delete:hover { color: #c43d3d; }
 .selected-location-picker { grid-column: 1 / -1; display: grid; gap: 6px; color: var(--text-secondary); font-size: 11px; padding-block: 6px 2px; min-width: 0; }
 .selected-location-picker select { min-width: 0; max-width: 100%; padding: 7px 8px; border: 1px solid var(--border); border-radius: 7px; color: var(--text); background: var(--surface); font-size: 12px; }
 @media (max-width: 767px) {
   .pending-edits-button { left: 12px; bottom: calc(var(--mobile-bottom) + 12px); min-height: 44px; }
-  .selected-card[data-editable="true"] { grid-template-columns: minmax(0, 1fr) 44px 44px; }
+  .selected-card[data-editable="true"] { grid-template-columns: minmax(0, 1fr) 44px 44px 44px; }
 }

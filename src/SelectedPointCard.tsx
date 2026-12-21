@@ -5,6 +5,22 @@ import { formatPointDateTime, formatPointInterval } from './formatting'
 import Icon from './Icon'
 import { editCopy } from './editI18n'
 
+function dmsDegrees(value: number, positive: string, negative: string) {
+  const abs = Math.abs(value)
+  let degrees = Math.floor(abs)
+  let minutes = Math.floor((abs - degrees) * 60)
+  let seconds = Math.round(((abs - degrees) * 60 - minutes) * 60 * 10) / 10
+  if (seconds === 60) { seconds = 0; minutes += 1 }
+  if (minutes === 60) { minutes = 0; degrees += 1 }
+  const hemisphere = value >= 0 ? positive : negative
+  return `${degrees}°${String(minutes).padStart(2, '0')}'${seconds.toFixed(1)}"${hemisphere}`
+}
+
+function googleMapsUrl(point: TimelinePoint) {
+  const place = `${encodeURIComponent(dmsDegrees(point.lat, 'N', 'S'))}+${encodeURIComponent(dmsDegrees(point.lng, 'E', 'W'))}`
+  return `https://www.google.pl/maps/place/${place}/@${point.lat},${point.lng}`
+}
+
 export default function SelectedPointCard({ point, language, suspect, onClose, onDelete, locationPoints = [], onSelectLocation }: {
   point: TimelinePoint; language: Language; suspect: boolean; onClose: () => void; onDelete?: () => void; locationPoints?: TimelinePoint[]; onSelectLocation?: (id: string) => void
 }) {
@@ -42,6 +58,10 @@ export default function SelectedPointCard({ point, language, suspect, onClose, o
     <button type="button" className="selected-card-action" aria-label={copyState === 'copied' ? t.coordinatesCopied : t.copyCoordinates}
       title={copyState === 'copied' ? t.coordinatesCopied : t.copyCoordinates} onClick={copyCoordinates}>
       <Icon name={copyState === 'copied' ? 'check' : 'copy'} />
+    </button>
+    <button type="button" className="selected-card-action" aria-label={t.openInGoogleMaps} title={t.openInGoogleMaps}
+      onClick={() => window.open(googleMapsUrl(point), '_blank', 'noopener,noreferrer')}>
+      <Icon name="external" />
     </button>
     {onDelete && <button type="button" className="selected-card-action selected-point-delete" aria-label={editCopy[language].remove} title={editCopy[language].remove} onClick={onDelete}><Icon name="trash" /></button>}
     {locationPoints.length > 1 && onSelectLocation && <label className="selected-location-picker"><span>{locationPoints.length} {language === 'nb' ? 'registreringer på dette stedet' : 'records at this location'}</span>
