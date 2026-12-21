@@ -32,7 +32,7 @@ import { distanceUnitsStorageKey, formatCalendarDate, formatPlaceDate, formatDis
 import AnimationErrorBoundary from './AnimationErrorBoundary'
 import './App.css'
 
-type DateMode = 'day' | 'period'
+type DateMode = 'all' | 'day' | 'period' | 'year'
 type ActiveTab = 'map' | 'trips' | 'places' | 'statistics' | 'animate'
 type PlaceScope = { kind: 'country' | 'city' | 'area'; name: string; key: string; countryName?: string; countryCode?: string }
 const TimelineGlobe = lazy(() => import('./TimelineGlobe').catch(() => ({ default: GlobeLoadFailure })))
@@ -49,6 +49,7 @@ const MergeDialog = lazy(() => import('./MergeDialog.tsx'))
 const ExportDialog = lazy(() => import('./ExportDialog.tsx'))
 const PointEditsDialog = lazy(() => import('./PointEditsDialog.tsx'))
 
+const currentYear = String(new Date().getFullYear())
 const demoFile = new File([JSON.stringify(demoTimeline)], 'Timeline-example.json', { type: 'application/json' })
 const demoTimelineUrl = new URL('./data/fictional-timeline.json', import.meta.url).href
 
@@ -134,7 +135,9 @@ function App() {
   }
   const mapColors = getMapColors(isDark)
   const [isPointListExpanded, setIsPointListExpanded] = useState(false)
-  const [dateMode, setDateMode] = useState<DateMode>('period')
+  const [dateMode, setDateMode] = useState<DateMode>('all')
+  const dateModeIndicator = useSlidingIndicator<HTMLDivElement>(dateMode)
+  const [selectedYear, setSelectedYear] = useState(currentYear)
   const [selectedDate, setSelectedDate] = useState(demoStartDate)
   const [fromDate, setFromDate] = useState(demoStartDate)
   const [toDate, setToDate] = useState(demoEndDate)
@@ -146,9 +149,20 @@ function App() {
   useEffect(() => { try { localStorage.setItem(homeRadiusStorageKey, String(storedRadiusKm)) } catch { /* The radius also works without storage. */ } }, [storedRadiusKm])
 
   const availableDays = useMemo(() => dataset.days.filter(day => showSuspectPoints || day.cleanCount > 0).map(day => day.day), [dataset, showSuspectPoints])
-  const visiblePoints = useMemo(() => selectTimelineRange(dataset, dateMode === 'day' ? selectedDate : fromDate, dateMode === 'day' ? selectedDate : toDate, showSuspectPoints), [dataset, dateMode, selectedDate, fromDate, toDate, showSuspectPoints])
+  const effectiveRange = useMemo<[string, string]>(() => {
+    if (dateMode === 'all') return [dataset.days[0]?.day ?? '', dataset.days[dataset.days.length - 1]?.day ?? '']
+    if (dateMode === 'year') return [`${selectedYear}-01-01`, `${selectedYear}-12-31`]
+    if (dateMode === 'day') return [selectedDate, selectedDate]
+    return [fromDate, toDate]
+  }, [dateMode, selectedYear, dataset.days, selectedDate, fromDate, toDate])
+  const visiblePoints = useMemo(() => selectTimelineRange(dataset, effectiveRange[0], effectiveRange[1], showSuspectPoints), [dataset, effectiveRange, showSuspectPoints])
 
   const placeYears = useMemo(() => [...new Set(dataset.days.map(day => day.day.slice(0, 4)))].reverse(), [dataset])
+  const yearOptions = useMemo(() => {
+    const years = new Set(placeYears)
+    years.add(currentYear)
+    return [...years].sort().reverse()
+  }, [placeYears])
   const placeYearPointIds = useMemo(() => placeYear === 'all' || !placeAnalysis ? undefined : new Set(
     selectTimelineRange(dataset, `${placeYear}-01-01`, `${placeYear}-12-31`, showSuspectPoints).map(point => point.id),
   ), [dataset, placeYear, placeAnalysis, showSuspectPoints])
@@ -189,7 +203,7 @@ function App() {
     return pendingPointIds.size ? selection.filter(point => !pendingPointIds.has(point.id)) : selection
   }, [tripScope, scopedPlace, placeScope, placeViewEnabled, pointsById, visiblePoints, pendingPointIds])
   // Refitting follows changes of selection, not edits to the points inside it.
-  const mapSelectionKey = JSON.stringify([mapFileRevision, dateMode, selectedDate, fromDate, toDate, tripScope?.id, placeViewEnabled, placeScope?.kind, placeScope?.key, placeYear, showSuspectPoints])
+  const mapSelectionKey = JSON.stringify([mapFileRevision, dateMode, selectedDate, fromDate, toDate, selectedYear, tripScope?.id, placeViewEnabled, placeScope?.kind, placeScope?.key, placeYear, showSuspectPoints])
   const showingHeat = !showingGlobe && displayMode === 'heatmap'
   const heatCells = useMemo(() => showingHeat ? buildCityHeatCells(mapPoints, scopedPlace?.dates ?? availableDays) : undefined,
     [showingHeat, mapPoints, scopedPlace, availableDays])
@@ -253,10 +267,13 @@ function App() {
   const distanceSeparator = distanceLabel.lastIndexOf(' ')
   const distanceValue = distanceSeparator < 0 ? distanceLabel : distanceLabel.slice(0, distanceSeparator)
   const distanceUnit = distanceSeparator < 0 ? '' : distanceLabel.slice(distanceSeparator + 1)
-  const pointGroups = useMemo(() => isPointListExpanded ? groupTimelineSelection(dataset, mapPoints,
-    placeScope && placeViewEnabled ? (placeYear === 'all' ? undefined : `${placeYear}-01-01`) : dateMode === 'day' ? selectedDate : fromDate,
-    placeScope && placeViewEnabled ? (placeYear === 'all' ? undefined : `${placeYear}-12-31`) : dateMode === 'day' ? selectedDate : toDate) : [],
-    [dataset, mapPoints, isPointListExpanded, placeYear, placeScope, placeViewEnabled, dateMode, selectedDate, fromDate, toDate])
+  const pointGroups = useMemo(() => {
+    if (!isPointListExpanded) return []
+    const [from, to] = placeScope && placeViewEnabled
+      ? placeYear === 'all' ? [undefined, undefined] : [`${placeYear}-01-01`, `${placeYear}-12-31`]
+      : effectiveRange
+    return groupTimelineSelection(dataset, mapPoints, from, to)
+  }, [dataset, mapPoints, isPointListExpanded, placeYear, placeScope, placeViewEnabled, effectiveRange])
   const handleLoaded = useCallback((next: TimelineDataset, file: File) => {
     const days = next.days.filter(day => day.cleanCount > 0)
     if (!days.length) throw new Error('No supported calendar dates in this import')
@@ -278,7 +295,8 @@ function App() {
     setSelectedDate(firstDay)
     setFromDate(weekStart < firstDay ? firstDay : weekStart)
     setToDate(lastDay)
-    setDateMode('day')
+    const years = new Set(next.days.map(day => day.day.slice(0, 4)))
+    setSelectedYear(prev => years.has(prev) ? prev : currentYear)
     setSelectedPointId(null)
     setPlaceScope(null)
     setPlaceViewEnabled(false)
@@ -401,7 +419,7 @@ function App() {
         {fileDialog === 'merge'
           ? <MergeDialog language={language} onClose={() => setFileDialog(null)} />
           : <ExportDialog dataset={dataset} language={language}
-            initialFrom={dateMode === 'day' ? selectedDate : fromDate} initialTo={dateMode === 'day' ? selectedDate : toDate}
+            initialFrom={effectiveRange[0]} initialTo={effectiveRange[1]}
             onClose={() => setFileDialog(null)} />}
       </Suspense>}
 
@@ -492,7 +510,7 @@ function App() {
         </Suspense>
       </div>}
       {activeTab === 'animate' && <AnimationErrorBoundary language={language} onBack={() => setActiveTab('map')}><Suspense fallback={<div className="places-message" role="status">{t.analysing}</div>}>
-        <Animate dataset={dataset} trip={tripScope ? { name: tripScope.scope === 'international' ? foreignCountryCodes(tripScope).map(code => countryName(code)).join(' · ') || tripName : tripName, from: tripScope.startDate, to: tripScope.endDate } : undefined} initialFrom={dateMode === 'day' ? selectedDate : fromDate} initialTo={dateMode === 'day' ? selectedDate : toDate}
+        <Animate dataset={dataset} trip={tripScope ? { name: tripScope.scope === 'international' ? foreignCountryCodes(tripScope).map(code => countryName(code)).join(' · ') || tripName : tripName, from: tripScope.startDate, to: tripScope.endDate } : undefined} initialFrom={effectiveRange[0]} initialTo={effectiveRange[1]}
           language={language} isDark={isDark} distanceUnits={distanceUnits} settings={reportSettings} />
       </Suspense></AnimationErrorBoundary>}
       <div className="workspace" hidden={activeTab !== 'map'}>
@@ -534,7 +552,12 @@ function App() {
                 }}>{t.lastDay}</button>
               </div>
 
-              <div className="segmented-control" role="group" aria-label={t.selectPeriod}>
+              <div ref={dateModeIndicator} className="segmented-control sliding-indicator" role="group" aria-label={t.selectPeriod}>
+                <button
+                  type="button"
+                  aria-pressed={dateMode === 'all'}
+                  onClick={() => { setDateMode('all'); setPlaceViewEnabled(false); setTripScope(null) }}
+                >{t.all}</button>
                 <button
                   type="button"
                   aria-pressed={dateMode === 'day'}
@@ -545,6 +568,11 @@ function App() {
                   aria-pressed={dateMode === 'period'}
                   onClick={() => { setDateMode('period'); setPlaceViewEnabled(false); setTripScope(null) }}
                 >{t.period}</button>
+                <button
+                  type="button"
+                  aria-pressed={dateMode === 'year'}
+                  onClick={() => { setDateMode('year'); setPlaceViewEnabled(false); setTripScope(null) }}
+                >{t.year}</button>
               </div>
 
               {dateMode === 'day' ? (
@@ -564,6 +592,22 @@ function App() {
                   />
                   <div className="date-hint">{availableDays.length.toLocaleString(locale)} {t.recordedDays}</div>
                 </div>
+              ) : dateMode === 'year' ? (
+                <div className="period-fields">
+                  <label>{t.reportPeriod}
+                    <select value={selectedYear} onChange={event => {
+                      setSelectedYear(event.target.value)
+                      setPlaceViewEnabled(false)
+                      setTripScope(null)
+                      setSelectedPointId(null)
+                    }}>
+                      {yearOptions.map(year => <option key={year} value={year}>{year}</option>)}
+                    </select>
+                  </label>
+                  <p>{mapPoints.length.toLocaleString(locale)} {t.pointsInYear}</p>
+                </div>
+              ) : dateMode === 'all' ? (
+                <div className="date-hint">{availableDays.length.toLocaleString(locale)} {t.recordedDays}</div>
               ) : (
                 <div className="period-fields">
                   <label>{t.from}<input type="date" value={fromDate} min={availableDays[0]} max={availableDays[availableDays.length - 1]} onChange={event => { const date = event.target.value; if (!date) return; setFromDate(date); if (date > toDate) setToDate(date); setPlaceViewEnabled(false); setTripScope(null); setSelectedPointId(null) }} /></label>
@@ -585,7 +629,7 @@ function App() {
             <section className="summary-section">
               <div className="section-title-row">
                 <h2>{t.summary}</h2>
-                <span className="summary-period">{tripScope ? t.selectedTrip : placeViewEnabled && placeScope ? (placeYear === 'all' ? t.wholeHistory : placeYear) : dateMode === 'day' ? t.selectedDay : t.selectedPeriod}</span>
+                <span className="summary-period">{tripScope ? t.selectedTrip : placeViewEnabled && placeScope ? (placeYear === 'all' ? t.wholeHistory : placeYear) : dateMode === 'all' ? t.wholeHistory : dateMode === 'year' ? t.selectedYear : dateMode === 'day' ? t.selectedDay : t.selectedPeriod}</span>
               </div>
               <div className="summary-grid">
                 <div className="summary-card">
@@ -608,7 +652,7 @@ function App() {
             <section className="activity-section">
               <div className="point-list-card">
                 <div className="point-list-card-header">
-                  <h2>{tripScope ? t.tripPoints : placeViewEnabled && placeScope ? `${t.pointsAt} ${scopeName}` : dateMode === 'day' ? t.dayPoints : t.periodPoints}</h2>
+                  <h2>{tripScope ? t.tripPoints : placeViewEnabled && placeScope ? `${t.pointsAt} ${scopeName}` : dateMode === 'day' ? t.dayPoints : dateMode === 'year' ? t.yearPoints : t.periodPoints}</h2>
                   <span className="count-badge">{mapPoints.length.toLocaleString(locale)}</span>
                 </div>
                 <PointList groups={pointGroups} selectedPointId={selectedPointId} onSelect={setSelectedPointId} language={language} expanded={isPointListExpanded} />

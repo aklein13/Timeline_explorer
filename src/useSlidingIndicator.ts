@@ -12,9 +12,13 @@ export function useSlidingIndicator<T extends HTMLElement>(selection: string, se
       const selected = group.querySelector(selector)
       if (!selected) return
       const bounds = selected.getBoundingClientRect()
-      const offset = bounds.left - group.getBoundingClientRect().left - group.clientLeft + group.scrollLeft
+      const groupBounds = group.getBoundingClientRect()
+      const offset = bounds.left - groupBounds.left - group.clientLeft + group.scrollLeft
+      const top = bounds.top - groupBounds.top - group.clientTop
       group.style.setProperty('--indicator-x', `${offset}px`)
+      group.style.setProperty('--indicator-y', `${top}px`)
       group.style.setProperty('--indicator-width', `${bounds.width}px`)
+      group.style.setProperty('--indicator-height', `${bounds.height}px`)
     }
 
     measure()

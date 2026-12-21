@@ -104,14 +104,13 @@
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 50% auto auto 0;
+  inset: var(--indicator-y, 0px) auto auto var(--indicator-x, 0px);
   width: var(--indicator-width, 0px);
-  height: var(--indicator-height, calc(100% - 8px));
+  height: var(--indicator-height, 0px);
   border-radius: var(--indicator-radius, 7px);
   background: var(--indicator-surface, var(--surface));
   box-shadow: var(--indicator-shadow, 0 1px 3px #00000012);
-  transform: translate(var(--indicator-x, 0px), -50%);
-  transition: transform var(--motion-standard) var(--motion-ease), width var(--motion-standard) var(--motion-ease);
+  transition: top var(--motion-standard) var(--motion-ease), left var(--motion-standard) var(--motion-ease), width var(--motion-standard) var(--motion-ease), height var(--motion-standard) var(--motion-ease);
   pointer-events: none;
 }
 .settings-anchor {
@@ -160,7 +159,7 @@
 .nav-item:disabled { opacity: .45; cursor: default; }
 .toolbar-switch { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; padding: 3px; border-radius: 8px; background: var(--surface-muted); }
 .toolbar-switch button { display: grid; place-items: center; min-width: 0; height: calc(var(--settings-cell) - 6px); padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--text-secondary); font-size: 11px; font-weight: 500; cursor: pointer; }
-:is(.toolbar-switch, .segmented-control, .transport-unit-switch)::before {
+:is(.toolbar-switch, .transport-unit-switch)::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -172,7 +171,7 @@
   pointer-events: none;
   transition: transform var(--motion-standard) var(--motion-ease);
 }
-:is(.toolbar-switch, .segmented-control, .transport-unit-switch):has(button:last-child[aria-pressed="true"])::before { transform: translateX(100%); }
+:is(.toolbar-switch, .transport-unit-switch):has(button:last-child[aria-pressed="true"])::before { transform: translateX(100%); }
 .toolbar-switch button[aria-pressed="true"] { color: var(--text); }
 @media (hover: hover) {
   :is(.toolbar-switch, .segmented-control) button[aria-pressed="false"]:hover { color: var(--text); }
@@ -247,7 +246,7 @@
 .section-title-row h2 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: -.1px; }
 .quiet-button { border: 0; border-radius: 4px; padding: 3px 0; background: transparent; color: var(--accent); font-size: 11px; font-weight: 500; cursor: pointer; }
 .quiet-button:hover { text-decoration: underline; text-underline-offset: 3px; }
-.segmented-control { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 9px; background: var(--surface-muted); }
+.segmented-control { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border-radius: 9px; background: var(--surface-muted); --indicator-radius: 6px; --indicator-surface: var(--surface-raised); --indicator-shadow: 0 1px 4px #00000014; }
 .segmented-control button { height: 30px; border: 0; border-radius: 7px; background: transparent; color: var(--text-secondary); font-size: 12px; font-weight: 500; cursor: pointer; }
 .segmented-control > button[aria-pressed="true"] { color: var(--text); }
 .date-picker-wrap { margin-top: 12px; }
@@ -258,6 +257,7 @@
 .date-nav .ui-icon { width: 15px; height: 15px; }
 .date-nav label { text-align: center; font-size: 12px; font-weight: 500; }
 .date-input, .period-fields input { width: 100%; min-width: 0; height: 36px; border: 1px solid var(--border); border-radius: 8px; padding: 0 10px; background: var(--surface); color: var(--text); font-size: 12px; font-variant-numeric: tabular-nums; }
+.period-fields select { width: 100%; min-width: 0; height: 36px; border: 1px solid var(--border); border-radius: 8px; background-color: var(--surface); color: var(--text); font-size: 12px; font-variant-numeric: tabular-nums; cursor: pointer; }
 .date-input { margin-top: 8px; }
 .date-hint { margin-top: 8px; color: var(--text-tertiary); font-size: 10px; font-variant-numeric: tabular-nums; }
 .period-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
@@ -543,7 +543,8 @@
   .date-hint { grid-column: 1 / -1; margin-top: 0; }
   .period-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; margin-top: 8px; }
   .period-fields label { min-width: 0; gap: 3px; }
-  .date-input, .period-fields input { max-width: 100%; height: 36px; font-size: 16px; padding-inline: 6px; }
+  .date-input, .period-fields input, .period-fields select { max-width: 100%; height: 36px; font-size: 16px; }
+  .period-fields input { padding-inline: 6px; }
   .summary-section { margin-top: 12px; padding: 13px; }
   .summary-section .section-title-row { margin-bottom: 10px; }
   .point-list-disclosure, .point-list-pagination button, .merge-actions :is(button, a) { min-height: var(--touch-target); }
