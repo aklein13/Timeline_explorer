@@ -211,7 +211,7 @@ const PointLayer = memo(function PointLayer({ index, isDark, active, pointsOnly,
     const heatColors = heatCells ? createHeatColorRamp(canvas) : undefined
     const colors = getMapColors(isDark)
     const minZoom = pointsOnly ? MIN_MAP_ZOOM : POINTS_MIN_ZOOM
-    const radius = pointsOnly ? 3.6 : 2.2
+    const radius = pointsOnly ? 6 : 4.2;
     let drawnAt: { zoom: number; anchor: L.LatLng } | undefined
     const draw = () => {
       const zoom = map.getZoom()
@@ -601,13 +601,13 @@ const MapContents = memo(function MapContents(props: Props) {
     {!playback && <PointLayer index={index} isDark={isDark} active={active} pointsOnly={pointsOnly} heatCells={heatCells} />}
     {!playback && <PointSelection index={index} onSelect={onSelect} active={active} pointsOnly={pointsOnly} />}
     <Pane name="timeline-markers" style={{ zIndex: 460 }}>
-    {first && <CircleMarker center={[first.lat, longitudeNear(first.lng, centerLng)]} radius={7} pathOptions={{ color: colors.border, weight: 2, fillColor: colors.route, fillOpacity: 1 }}>
+    {first && <CircleMarker center={[first.lat, longitudeNear(first.lng, centerLng)]} radius={10} pathOptions={{ color: colors.border, weight: 2, fillColor: colors.route, fillOpacity: 1 }}>
       <Popup><strong>{t.startPoint}</strong><br />{formatPointInterval(first, locale, true)}</Popup>
     </CircleMarker>}
-    {last && <CircleMarker center={[last.lat, longitudeNear(last.lng, centerLng)]} radius={7} pathOptions={{ color: colors.border, weight: 2, fillColor: colors.end, fillOpacity: 1 }}>
+    {last && <CircleMarker center={[last.lat, longitudeNear(last.lng, centerLng)]} radius={10} pathOptions={{ color: colors.border, weight: 2, fillColor: colors.end, fillOpacity: 1 }}>
       <Popup><strong>{t.endPoint}</strong><br />{formatPointInterval(last, locale, true)}</Popup>
     </CircleMarker>}
-    {selected && selected.id !== first?.id && selected.id !== last?.id && <CircleMarker center={[selected.lat, longitudeNear(selected.lng, centerLng)]} radius={8} pathOptions={{ color: colors.border, weight: 3, fillColor: colors.selected, fillOpacity: 1 }}>
+    {selected && selected.id !== first?.id && selected.id !== last?.id && <CircleMarker center={[selected.lat, longitudeNear(selected.lng, centerLng)]} radius={12} pathOptions={{ color: colors.border, weight: 3, fillColor: colors.selected, fillOpacity: 1 }}>
       <Popup><strong>{pointLabel(selected, language)}</strong><br />{formatPointInterval(selected, locale, true)}</Popup>
     </CircleMarker>}
     </Pane>

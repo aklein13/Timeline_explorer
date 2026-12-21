@@ -48,8 +48,8 @@ function addJourneyLayers(map: GlobeMap, isDark: boolean) {
   map.addLayer({ id: 'route-outline', source: 'routes', type: 'line', filter: ['==', ['get', 'flight'], false], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': colors.border, 'line-width': 4.5, 'line-opacity': .8 } })
   map.addLayer({ id: 'ground', source: 'routes', type: 'line', filter: ['==', ['get', 'flight'], false], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': colors.route, 'line-width': 2.5 } })
   map.addLayer({ id: 'flights', source: 'routes', type: 'line', filter: ['==', ['get', 'flight'], true], paint: { 'line-color': colors.route, 'line-width': 2.4, 'line-dasharray': [2, 2] } })
-  map.addLayer({ id: 'points', source: 'observations', type: 'circle', minzoom: GLOBE_POINTS_MIN_ZOOM, paint: { 'circle-color': colors.point, 'circle-opacity': .65, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 1.3, 6, 2.8, 13, 3.5] } })
-  map.addLayer({ id: 'highlight', source: 'selected', type: 'circle', paint: { 'circle-color': colors.selected, 'circle-radius': 6, 'circle-stroke-width': 1.5, 'circle-stroke-color': colors.border } })
+  map.addLayer({ id: 'points', source: 'observations', type: 'circle', minzoom: GLOBE_POINTS_MIN_ZOOM, paint: { 'circle-color': colors.point, 'circle-opacity': .65, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 2, 6, 4.2, 13, 5.3] } })
+  map.addLayer({ id: 'highlight', source: 'selected', type: 'circle', paint: { 'circle-color': colors.selected, 'circle-radius': 9, 'circle-stroke-width': 1.5, 'circle-stroke-color': colors.border } })
 }
 
 export default function TimelineGlobe({ active, points, routeSegments, selectedPoint, language, isDark, onSelect, onUnavailable, selectionKey, boundary, countryBoundary, display = 'routes' }: Props) {
