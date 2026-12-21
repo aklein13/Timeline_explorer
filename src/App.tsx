@@ -304,6 +304,14 @@ function App() {
     setActiveTab('map')
   }, [loadEditableFile])
   const { importFile, cancelImport, stage: importStage, error } = useTimelineImport(handleLoaded)
+  useEffect(() => {
+    let cancelled = false
+    fetch(new URL('Timeline.json', document.baseURI), { cache: 'no-store' })
+      .then(response => { if (!response.ok) throw new Error('Timeline.json is not available'); return response.blob() })
+      .then(blob => { if (!cancelled) importFile(new File([blob], 'Timeline.json', { type: 'application/json' })) })
+      .catch(() => { /* Missing (404) or unreadable: fall back to manual upload. */ })
+    return () => { cancelled = true }
+  }, [importFile])
   const previousDay = adjacentRecordedDay(availableDays, selectedDate, -1)
   const nextDay = adjacentRecordedDay(availableDays, selectedDate, 1)
   const changeDay = (day: string) => {
