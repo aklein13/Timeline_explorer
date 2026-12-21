@@ -15,6 +15,7 @@ import { TRANSPORT_MARKER_SIZE, transportMarkerSvg } from './transportIcons'
 import MapLandCover from './MapLandCover'
 import { addSmoothWheelZoom } from './leafletWheelZoom'
 import { createHeatColorRamp, createHeatKernel, drawCityHeatmap, type HeatCell } from './cityHeatmap'
+import type { MapDisplayMode } from './mapDisplay'
 
 type Props = {
   boundary?: CountryFeature
@@ -25,7 +26,7 @@ type Props = {
   selectionKey?: string
   points: TimelinePoint[]
   routeSegments: RouteSegment[]
-  pointsOnly?: boolean
+  display?: MapDisplayMode
   heatCells?: readonly HeatCell[]
   selectedPointId: string | null
   isDark: boolean
@@ -574,7 +575,8 @@ function PlaybackHead({ playback, points, isDark }: { playback: JourneyPlayback;
 }
 
 const MapContents = memo(function MapContents(props: Props) {
-  const { points, routeSegments, pointsOnly, heatCells, selectedPointId, isDark, language, onSelect, boundary, countryBoundary, embedded, playback, active = true } = props
+  const { points, routeSegments, display = 'routes', heatCells, selectedPointId, isDark, language, onSelect, boundary, countryBoundary, embedded, playback, active = true } = props
+  const pointsOnly = display !== 'routes'
   const index = useMemo(() => createPointSpatialIndex(points), [points])
   const selected = useMemo(() => points.find(point => point.id === selectedPointId) ?? null, [points, selectedPointId])
   const colors = getMapColors(isDark)

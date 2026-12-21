@@ -9,6 +9,7 @@ import { applyDarkGlobeColors, applyGlobeLabels, globeStyleUrl } from './globeSt
 import { globePoints, globeRoutes } from './globeGeometry'
 import { createPointSpatialIndex, worldRectsForBounds } from './mapSpatial'
 import { getMapColors, POINTS_MIN_ZOOM } from './mapAppearance'
+import type { MapDisplayMode } from './mapDisplay'
 import { translations, type Language } from './i18n'
 import Icon from './Icon'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -18,7 +19,7 @@ type Props = {
   active: boolean
   boundary?: CountryFeature
   countryBoundary?: boolean
-  pointsOnly?: boolean
+  display?: MapDisplayMode
   points: TimelinePoint[]
   routeSegments: RouteSegment[]
   selectedPoint: TimelinePoint | undefined | null
@@ -51,7 +52,7 @@ function addJourneyLayers(map: GlobeMap, isDark: boolean) {
   map.addLayer({ id: 'highlight', source: 'selected', type: 'circle', paint: { 'circle-color': colors.selected, 'circle-radius': 6, 'circle-stroke-width': 1.5, 'circle-stroke-color': colors.border } })
 }
 
-export default function TimelineGlobe({ active, points, routeSegments, selectedPoint, language, isDark, onSelect, onUnavailable, selectionKey, boundary, countryBoundary, pointsOnly = false }: Props) {
+export default function TimelineGlobe({ active, points, routeSegments, selectedPoint, language, isDark, onSelect, onUnavailable, selectionKey, boundary, countryBoundary, display = 'routes' }: Props) {
   const container = useRef<HTMLDivElement>(null)
   const currentDark = useRef(isDark)
   useEffect(() => { currentDark.current = isDark }, [isDark])
@@ -63,7 +64,7 @@ export default function TimelineGlobe({ active, points, routeSegments, selectedP
   const observationIndex = useMemo(() => createPointSpatialIndex(points), [points])
   const bounds = useMemo(() => globeSelectionBounds(points, boundary, countryBoundary), [points, boundary, countryBoundary])
   const area = useMemo(() => globeBoundary(boundary), [boundary])
-  const minimumPointZoom = pointsOnly ? 0 : GLOBE_POINTS_MIN_ZOOM
+  const minimumPointZoom = display === 'routes' ? GLOBE_POINTS_MIN_ZOOM : 0
 
   useEffect(() => {
     if (!container.current) return
