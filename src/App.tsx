@@ -1,4 +1,14 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { MantineProvider } from '@mantine/core'
+import { DatePickerInput, DatesProvider } from '@mantine/dates'
+import '@mantine/core/styles.css'
+import '@mantine/dates/styles.css'
+import dayjs from 'dayjs'
+import 'dayjs/locale/nb'
+import 'dayjs/locale/en-gb'
+import localizedFormat from 'dayjs/plugin/localizedFormat'
+
+dayjs.extend(localizedFormat)
 import { parseTimeline, type TimelinePoint } from './timeline'
 import { demoTimeline, demoStartDate, demoEndDate } from './demoTimeline'
 import { CITY_RADIUS_KM, selectPlaceEntriesYear, selectPlacesYear, type PlaceEntry } from './places'
@@ -316,6 +326,10 @@ function App() {
   }, [importFile])
   const previousDay = adjacentRecordedDay(availableDays, selectedDate, -1)
   const nextDay = adjacentRecordedDay(availableDays, selectedDate, 1)
+  const recordedDaySet = useMemo(() => new Set(availableDays), [availableDays])
+  const excludeDayWithoutHistory = useCallback((date: string) => !recordedDaySet.has(date), [recordedDaySet])
+  const firstDay = availableDays[0]
+  const lastDay = availableDays[availableDays.length - 1]
   const defaultDay = availableDays.includes(todayISO) ? todayISO : availableDays[availableDays.length - 1]
   const changeDay = (day: string) => {
     if (!day) return
@@ -393,6 +407,8 @@ function App() {
   const reportSettings = <div className="report-settings">{settingsMenu}</div>
 
   return (
+    <MantineProvider forceColorScheme={isDark ? 'dark' : 'light'} theme={{ fontFamily: "'Timeline Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", primaryColor: 'blue' }}>
+    <DatesProvider settings={{ locale: language === 'nb' ? 'nb' : 'en-gb', firstDayOfWeek: 1 }}>
     <main data-sheet={sheetExpanded ? 'expanded' : 'hidden'} className={'app-shell' + (isDark ? ' dark' : '')} data-view={activeTab}>
       <header className="floating-toolbar">
         <nav ref={mainNav} className="main-nav sliding-indicator" aria-label={t.navigation}>
@@ -590,16 +606,16 @@ function App() {
                 <div className="date-picker-wrap">
                   <div className="date-nav">
                     <button type="button" aria-label={t.previousDay} onClick={() => shiftDay(-1)} disabled={!previousDay}><Icon name="left" /></button>
-                    <label htmlFor="selected-day">{formatCalendarDate(selectedDate, locale)}</label>
+                    <label>{formatCalendarDate(selectedDate, locale)}</label>
                     <button type="button" aria-label={t.nextDay} onClick={() => shiftDay(1)} disabled={!nextDay}><Icon name="right" /></button>
                   </div>
-                  <input
-                    id="selected-day"
-                    className="date-input"
-                    type="date"
+                  <DatePickerInput
                     value={selectedDate}
-                    min={availableDays[0]} max={availableDays[availableDays.length - 1]}
-                    onChange={event => changeDay(event.target.value)}
+                    valueFormat="LL"
+                    onChange={value => changeDay(value as string)}
+                    excludeDate={excludeDayWithoutHistory}
+                    minDate={firstDay}
+                    maxDate={lastDay}
                   />
                   <div className="date-hint">{availableDays.length.toLocaleString(locale)} {t.recordedDays}</div>
                 </div>
@@ -621,8 +637,8 @@ function App() {
                 <div className="date-hint">{availableDays.length.toLocaleString(locale)} {t.recordedDays}</div>
               ) : (
                 <div className="period-fields">
-                  <label>{t.from}<input type="date" value={fromDate} min={availableDays[0]} max={availableDays[availableDays.length - 1]} onChange={event => { const date = event.target.value; if (!date) return; setFromDate(date); if (date > toDate) setToDate(date); setPlaceViewEnabled(false); setTripScope(null); setSelectedPointId(null) }} /></label>
-                  <label>{t.to}<input type="date" value={toDate} min={fromDate} max={availableDays[availableDays.length - 1]} onChange={event => { const date = event.target.value; if (!date) return; setToDate(date); if (date < fromDate) setFromDate(date); setPlaceViewEnabled(false); setTripScope(null); setSelectedPointId(null) }} /></label>
+                  <label>{t.from}<DatePickerInput value={fromDate} valueFormat="LL" onChange={value => { const date = value as string; if (!date) return; setFromDate(date); if (date > toDate) setToDate(date); setPlaceViewEnabled(false); setTripScope(null); setSelectedPointId(null) }} excludeDate={excludeDayWithoutHistory} minDate={firstDay} maxDate={lastDay} /></label>
+                  <label>{t.to}<DatePickerInput value={toDate} valueFormat="LL" onChange={value => { const date = value as string; if (!date) return; setToDate(date); if (date < fromDate) setFromDate(date); setPlaceViewEnabled(false); setTripScope(null); setSelectedPointId(null) }} excludeDate={excludeDayWithoutHistory} minDate={firstDay} maxDate={lastDay} /></label>
                   <p>{placeViewEnabled && placeScope ? mapPoints.length.toLocaleString(locale) + ' ' + (placeScope.kind === 'country' ? t.pointsInCountry : t.pointsInCity) : mapPoints.length.toLocaleString(locale) + ' ' + t.pointsInPeriod}</p>
                 </div>
               )}
@@ -699,6 +715,8 @@ function App() {
         </section>
       </div>
     </main>
+    </DatesProvider>
+    </MantineProvider>
   )
 }
 

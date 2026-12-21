@@ -12,6 +12,10 @@
     "build:geodata": "node scripts/build-geodata.mjs"
   },
   "dependencies": {
+    "@mantine/core": "9.9.1",
+    "@mantine/dates": "^9.9.1",
+    "@mantine/hooks": "9.9.1",
+    "dayjs": "^1.11.23",
     "leaflet": "^1.9.4",
     "maplibre-gl": "^6.18.0",
     "mediabunny": "^1.66.5",
