@@ -3,7 +3,7 @@
 .animate-heading { margin-bottom: 26px; }
 .animate-heading h1 { display: flex; gap: 14px; margin: 0; font-size: 34px; letter-spacing: -1px; }
 .animate-draft { padding: 5px 8px; border-radius: 6px; background: var(--surface-muted); color: var(--text-secondary); font-size: 10px; font-weight: 600; letter-spacing: .4px; }
-.animate-layout { display: grid; grid-template-columns: 292px minmax(0, 1fr); gap: 24px; align-items: start; }
+.animate-layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; align-items: start; }
 .animate-options { padding: 22px; border: 1px solid var(--border); border-radius: 13px; background: var(--surface); }
 .animate-options-title { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
 .animate-options-title .ui-icon { color: var(--accent); }
