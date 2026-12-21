@@ -4,9 +4,9 @@ import { DatePickerInput, DatesProvider } from '@mantine/dates'
 import '@mantine/core/styles.css'
 import '@mantine/dates/styles.css'
 import dayjs from 'dayjs'
-import 'dayjs/locale/nb'
-import 'dayjs/locale/en-gb'
-import localizedFormat from 'dayjs/plugin/localizedFormat'
+import 'dayjs/locale/nb.js'
+import 'dayjs/locale/en-gb.js'
+import localizedFormat from 'dayjs/plugin/localizedFormat.js'
 
 dayjs.extend(localizedFormat)
 import { parseTimeline, type TimelinePoint } from './timeline'

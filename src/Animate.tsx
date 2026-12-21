@@ -1,5 +1,13 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { MantineProvider } from '@mantine/core'
+import { DatePickerInput, DatesProvider } from '@mantine/dates'
+import dayjs from 'dayjs'
+import 'dayjs/locale/nb.js'
+import 'dayjs/locale/en-gb.js'
+import localizedFormat from 'dayjs/plugin/localizedFormat.js'
 import type { TimelineDataset } from './timelineIndex'
+
+dayjs.extend(localizedFormat)
 import { selectTimelineRange } from './timelineIndex'
 import { automaticFollowWindow, defaultMaxFlightShare, playbackTiming, retimePlayback, samplePlayback } from './journeyPlayback'
 import { usePlaybackPreparation } from './usePlaybackPreparation'
@@ -121,20 +129,22 @@ export default function Animate({ dataset, initialFrom, initialTo, language, isD
   const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
   const minimum = dataset.days[0]?.day
   const maximum = dataset.days.at(-1)?.day
+  const recordedDaySet = useMemo(() => new Set(dataset.days.map(entry => entry.day)), [dataset.days])
+  const excludeDayWithoutHistory = useCallback((date: string) => !recordedDaySet.has(date), [recordedDaySet])
   const distance = formatDistance(frame?.distanceKm ?? 0, locales[language], distanceUnits)
   const periodLabel = [from, to].map(day => {
     const [year, month, date] = day.split('-').map(Number)
     return new Date(year!, month! - 1, date!).toLocaleDateString(locales[language], { day: 'numeric', month: 'short', year: 'numeric' })
   }).join(' – ')
 
-  return <section className="animate-page"><div className="animate-container">
+  return <MantineProvider forceColorScheme={isDark ? 'dark' : 'light'} theme={{ fontFamily: "'Timeline Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", primaryColor: 'blue' }}><DatesProvider settings={{ locale: language === 'nb' ? 'nb' : 'en-gb', firstDayOfWeek: 1 }}><section className="animate-page"><div className="animate-container">
     <header className="animate-heading report-heading"><h1>{c.title}<span className="animate-draft">{c.draft}</span></h1>{settings}</header>
     <div className="animate-layout">
       <aside className="animate-options">
         <div className="animate-options-title"><Icon name="calendar" /><h2>{c.period}</h2></div>
         <div className="animate-dates">
-          <label>{t.from}<input type="date" value={from} min={minimum} max={maximum} onChange={event => { if (!event.target.value) return; resetPlayback(); setFrom(event.target.value); if (event.target.value > to) setTo(event.target.value) }} /></label>
-          <label>{t.to}<input type="date" value={to} min={from} max={maximum} onChange={event => { if (event.target.value) { resetPlayback(); setTo(event.target.value) } }} /></label>
+          <label>{t.from}<DatePickerInput value={from} valueFormat="LL" minDate={minimum} maxDate={maximum} excludeDate={excludeDayWithoutHistory} onChange={value => { const date = value as string; if (!date) return; resetPlayback(); setFrom(date); if (date > to) setTo(date) }} /></label>
+          <label>{t.to}<DatePickerInput value={to} valueFormat="LL" minDate={from} maxDate={maximum} excludeDate={excludeDayWithoutHistory} onChange={value => { const date = value as string; if (!date) return; resetPlayback(); setTo(date) }} /></label>
         </div>
         <button type="button" className="animate-reset" onClick={() => { resetPlayback(); setFrom(initialFrom); setTo(initialTo) }}>{c.reset}</button>
         <div className="animate-divider" />
@@ -185,5 +195,5 @@ export default function Animate({ dataset, initialFrom, initialTo, language, isD
         <p className="animate-note">{c.note}</p>
       </div>
     </div>
-  </div>{exportOpen && <VideoExportDialog journey={journey} format={format as VideoFormat} filename={`Timeline-${from}_${to}`} options={{ ...videoOptions, dark: isDark, title: tripTitle, showHeading, showDistance, showTransport, periodDays, language, units: distanceUnits }} onClose={() => setExportOpen(false)} />}</section>
+  </div>{exportOpen && <VideoExportDialog journey={journey} format={format as VideoFormat} filename={`Timeline-${from}_${to}`} options={{ ...videoOptions, dark: isDark, title: tripTitle, showHeading, showDistance, showTransport, periodDays, language, units: distanceUnits }} onClose={() => setExportOpen(false)} />}</section></DatesProvider></MantineProvider>
 }
