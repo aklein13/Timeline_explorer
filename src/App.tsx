@@ -49,7 +49,9 @@ const MergeDialog = lazy(() => import('./MergeDialog.tsx'))
 const ExportDialog = lazy(() => import('./ExportDialog.tsx'))
 const PointEditsDialog = lazy(() => import('./PointEditsDialog.tsx'))
 
-const currentYear = String(new Date().getFullYear())
+const now = new Date()
+const currentYear = String(now.getFullYear())
+const todayISO = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 const demoFile = new File([JSON.stringify(demoTimeline)], 'Timeline-example.json', { type: 'application/json' })
 const demoTimelineUrl = new URL('./data/fictional-timeline.json', import.meta.url).href
 
@@ -292,7 +294,7 @@ function App() {
     setShowSuspectPoints(false)
     setQualityDismissed(false)
     setIsDemo(false)
-    setSelectedDate(firstDay)
+    setSelectedDate(days.some(day => day.day === todayISO) ? todayISO : lastDay)
     setFromDate(weekStart < firstDay ? firstDay : weekStart)
     setToDate(lastDay)
     const years = new Set(next.days.map(day => day.day.slice(0, 4)))
@@ -314,6 +316,7 @@ function App() {
   }, [importFile])
   const previousDay = adjacentRecordedDay(availableDays, selectedDate, -1)
   const nextDay = adjacentRecordedDay(availableDays, selectedDate, 1)
+  const defaultDay = availableDays.includes(todayISO) ? todayISO : availableDays[availableDays.length - 1]
   const changeDay = (day: string) => {
     if (!day) return
     setSelectedDate(day)
@@ -569,7 +572,7 @@ function App() {
                 <button
                   type="button"
                   aria-pressed={dateMode === 'day'}
-                  onClick={() => { setDateMode('day'); setPlaceViewEnabled(false); setTripScope(null) }}
+                  onClick={() => { setDateMode('day'); setPlaceViewEnabled(false); setTripScope(null); if (defaultDay) changeDay(defaultDay) }}
                 >{t.oneDay}</button>
                 <button
                   type="button"
