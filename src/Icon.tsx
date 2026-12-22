@@ -1,7 +1,7 @@
 import type { ReactNode, SVGProps } from 'react'
 import { transportIconPaths } from './transportIcons'
 
-type IconName = 'map' | 'route' | 'globe' | 'chart' | 'calendar' | 'upload' | 'shield' | 'check' | 'pin' | 'sun' | 'moon' | 'close' | 'left' | 'right' | 'down' | 'plus' | 'minus' | 'fit' | 'arrow' | 'merge' | 'plane' | 'car' | 'train' | 'boat' | 'question' | 'settings' | 'download' | 'search' | 'copy' | 'play' | 'pause' | 'trash' | 'undo' | 'external'
+type IconName = 'map' | 'route' | 'globe' | 'chart' | 'calendar' | 'upload' | 'shield' | 'check' | 'pin' | 'sun' | 'moon' | 'close' | 'left' | 'right' | 'down' | 'plus' | 'minus' | 'fit' | 'arrow' | 'merge' | 'plane' | 'car' | 'train' | 'boat' | 'question' | 'settings' | 'download' | 'search' | 'copy' | 'play' | 'pause' | 'trash' | 'undo' | 'external' | 'filter'
 const paths: Record<IconName, ReactNode> = {
   trash: <><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" /></>,
   undo: <><path d="M3 9h10a7 7 0 0 1 0 14M3 9l5-5M3 9l5 5" transform="translate(0 -2)" /></>,
@@ -9,6 +9,7 @@ const paths: Record<IconName, ReactNode> = {
   play: <path d="m8 4 12 8-12 8Z" />,
   copy: <><rect x="8" y="8" width="12" height="13" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></>,
   external: <><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><path d="M15 3h6v6" /><path d="m10 14 11-11" /></>,
+  filter: <path d="M22 3H2l8 9.46V19l4 2v-8.54Z" />,
   search: <><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 4.5 4.5" /></>,
   map: <><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Z" /><path d="M9 3v16M15 5v16" /></>,
   route: <><circle cx="6" cy="5" r="2" /><circle cx="18" cy="19" r="2" /><path d="M8 5h7a4 4 0 0 1 0 8H9a3 3 0 0 0 0 6h7" /></>,

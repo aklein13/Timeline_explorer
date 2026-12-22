@@ -4,6 +4,7 @@ import { locales, pointLabel, translations, type Language } from './i18n'
 import { formatPointDateTime, formatPointInterval } from './formatting'
 import Icon from './Icon'
 import { editCopy } from './editI18n'
+import { pointDateKeys } from './pointDates'
 
 function dmsDegrees(value: number, positive: string, negative: string) {
   const abs = Math.abs(value)
@@ -21,10 +22,11 @@ function googleMapsUrl(point: TimelinePoint) {
   return `https://www.google.pl/maps/place/${place}/@${point.lat},${point.lng}`
 }
 
-export default function SelectedPointCard({ point, language, suspect, onClose, onDelete, locationPoints = [], onSelectLocation }: {
-  point: TimelinePoint; language: Language; suspect: boolean; onClose: () => void; onDelete?: () => void; locationPoints?: TimelinePoint[]; onSelectLocation?: (id: string) => void
+export default function SelectedPointCard({ point, language, suspect, onClose, onDelete, onFilterDay, locationPoints = [], onSelectLocation }: {
+  point: TimelinePoint; language: Language; suspect: boolean; onClose: () => void; onDelete?: () => void; onFilterDay?: (day: string) => void; locationPoints?: TimelinePoint[]; onSelectLocation?: (id: string) => void
 }) {
   const t = translations[language]
+  const filterDay = onFilterDay ? pointDateKeys(point)[0] : undefined
   const coordinates = `${point.lat.toFixed(6)}, ${point.lng.toFixed(6)}`
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const coordinateText = useRef<HTMLSpanElement>(null)
@@ -63,6 +65,7 @@ export default function SelectedPointCard({ point, language, suspect, onClose, o
       onClick={() => window.open(googleMapsUrl(point), '_blank', 'noopener,noreferrer')}>
       <Icon name="external" />
     </button>
+    {filterDay && <button type="button" className="selected-card-action" aria-label={t.filterByDay} title={t.filterByDay} onClick={() => onFilterDay?.(filterDay)}><Icon name="filter" /></button>}
     {onDelete && <button type="button" className="selected-card-action selected-point-delete" aria-label={editCopy[language].remove} title={editCopy[language].remove} onClick={onDelete}><Icon name="trash" /></button>}
     {locationPoints.length > 1 && onSelectLocation && <label className="selected-location-picker"><span>{locationPoints.length} {language === 'nb' ? 'registreringer på dette stedet' : 'records at this location'}</span>
       <select value={point.id} onChange={event => onSelectLocation(event.target.value)} aria-label={language === 'nb' ? 'Velg registrering' : 'Choose recorded point'}>

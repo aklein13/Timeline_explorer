@@ -711,7 +711,8 @@ function App() {
           </div>}
 
           {selectedPoint && <SelectedPointCard key={selectedPoint.id} point={selectedPoint} language={language} locationPoints={overlappingPoints} onSelectLocation={setSelectedPointId}
-            suspect={suspectPointIds.has(selectedPoint.id)} onDelete={!edits.applying && !importStage ? () => { edits.remove(selectedPoint.id); setSelectedPointId(null) } : undefined} onClose={() => setSelectedPointId(null)} />}
+            suspect={suspectPointIds.has(selectedPoint.id)} onDelete={!edits.applying && !importStage ? () => { edits.remove(selectedPoint.id); setSelectedPointId(null) } : undefined}
+            onFilterDay={day => { setDateMode('day'); changeDay(day) }} onClose={() => setSelectedPointId(null)} />}
         </section>
       </div>
     </main>
